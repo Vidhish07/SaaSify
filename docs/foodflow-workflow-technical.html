@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FoodFlow – Technical Workflow</title>
+<style>
+  @page { size: A4; margin: 15mm 12mm; }
+  :root {
+    --ink: #0f172a;
+    --soft: #475569;
+    --accent: #0f766e;
+    --accent-deep: #115e59;
+    --line: #cbd5e1;
+    --wash: #f1f5f9;
+    --code: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.45;
+    font-size: 10pt;
+  }
+  h1 {
+    font-size: 22pt;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.1em;
+    color: var(--accent-deep);
+  }
+  .subtitle { font-size: 11.5pt; color: var(--soft); margin: 0 0 0.4em; }
+  .meta {
+    color: var(--soft);
+    font-size: 9pt;
+    margin-bottom: 0.9em;
+    padding-bottom: 0.6em;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 {
+    font-size: 12.5pt;
+    margin: 1em 0 0.35em;
+    border-left: 4px solid var(--accent);
+    padding-left: 0.45em;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    margin: 0.7em 0 0.25em;
+    color: var(--accent-deep);
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 0.45em; }
+  ul, ol { margin: 0 0 0.55em; padding-left: 1.15em; }
+  li { margin-bottom: 0.2em; }
+  code, .mono {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.5pt;
+  }
+  .card {
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.6em 0.75em;
+    margin: 0.4em 0 0.65em;
+    page-break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.35em 0 0.65em;
+    font-size: 8.8pt;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 0.35em 0.45em;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--wash); }
+  .flow {
+    display: grid;
+    gap: 0.28em;
+    margin: 0.4em 0 0.65em;
+  }
+  .flow div {
+    background: var(--wash);
+    border-left: 3px solid var(--accent);
+    padding: 0.35em 0.55em;
+    border-radius: 0 6px 6px 0;
+    font-size: 9pt;
+  }
+  .note {
+    font-size: 8.5pt;
+    color: var(--soft);
+    border-top: 1px solid var(--line);
+    margin-top: 0.9em;
+    padding-top: 0.5em;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6em;
+  }
+  @media print {
+    .two { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>FoodFlow</h1>
+<p class="subtitle">Technical workflow &amp; architecture reference</p>
+<p class="meta">
+  Laravel 12 · MySQL · Sanctum · Blade web UI + <span class="mono">/api/v1</span> · COD only · Current MVP build
+</p>
+
+<h2>1. Stack &amp; surfaces</h2>
+<table>
+  <tr><th>Layer</th><th>Choice</th></tr>
+  <tr><td>Backend</td><td>Laravel 12 (PHP 8.2+), modular monolith, services in <span class="mono">app/Services</span></td></tr>
+  <tr><td>Database</td><td>MySQL 8 — money stored as integer <strong>paise</strong>, currency <span class="mono">INR</span></td></tr>
+  <tr><td>Auth (API)</td><td>Laravel Sanctum bearer tokens</td></tr>
+  <tr><td>Auth (Web)</td><td>Session guard; home <span class="mono">/</span> is login/signup gate</td></tr>
+  <tr><td>API</td><td><span class="mono">/api/v1/*</span> — Form Requests / Resources / Policies</td></tr>
+  <tr><td>Web UI</td><td>Blade + <span class="mono">public/css/foodflow.css</span> + <span class="mono">public/js/foodflow.js</span></td></tr>
+  <tr><td>Queues</td><td>Database queue; <span class="mono">SendOrderNotification</span> job + mail/database notification</td></tr>
+  <tr><td>Payments</td><td><strong>COD only</strong> — Razorpay removed from this build</td></tr>
+</table>
+
+<h2>2. Roles &amp; authorization</h2>
+<table>
+  <tr><th>Role enum</th><th>Middleware / gate</th><th>Notes</th></tr>
+  <tr><td><span class="mono">customer</span></td><td><span class="mono">customer</span> middleware (blocks platform admin from shopping)</td><td>Cart, checkout, addresses, customer orders</td></tr>
+  <tr><td><span class="mono">restaurant_owner</span> / <span class="mono">restaurant_staff</span></td><td><span class="mono">restaurant-operator</span> + <span class="mono">RestaurantPolicy</span></td><td>Kitchen board, menu view; staff via <span class="mono">restaurant_staff</span> join</td></tr>
+  <tr><td><span class="mono">delivery_partner</span></td><td><span class="mono">delivery-partner</span></td><td><span class="mono">delivery_partners</span> row + assignments</td></tr>
+  <tr><td><span class="mono">platform_admin</span></td><td><span class="mono">platform-admin</span></td><td>Approve restaurants, list orders, assign delivery; <strong>cannot shop</strong></td></tr>
+</table>
+<div class="card">
+  Policies enforce restaurant isolation (owner/staff of restaurant A cannot mutate restaurant B).
+  Order kitchen actions use <span class="mono">OrderPolicy::manageRestaurant</span>.
+</div>
+
+<h2>3. Core domain tables</h2>
+<ul>
+  <li><span class="mono">users</span> — phone, role, status</li>
+  <li><span class="mono">restaurants</span>, <span class="mono">restaurant_branches</span>, <span class="mono">restaurant_hours</span>, <span class="mono">restaurant_staff</span></li>
+  <li><span class="mono">menu_categories</span>, <span class="mono">menu_items</span> (price_paise)</li>
+  <li><span class="mono">customer_addresses</span>, <span class="mono">carts</span>, <span class="mono">cart_items</span></li>
+  <li><span class="mono">orders</span>, <span class="mono">order_items</span> (price snapshots), <span class="mono">order_status_histories</span></li>
+  <li><span class="mono">delivery_partners</span>, <span class="mono">delivery_assignments</span></li>
+  <li><span class="mono">admin_audit_logs</span>, <span class="mono">notifications</span>, Sanctum tokens, jobs</li>
+</ul>
+
+<h2>4. Order state machine</h2>
+<p>Implemented in <span class="mono">App\Services\OrderService</span> (<span class="mono">TRANSITIONS</span> + <span class="mono">transition()</span>).</p>
+<div class="flow">
+  <div><span class="mono">placed</span> → <span class="mono">accepted</span> | <span class="mono">rejected</span> | <span class="mono">cancelled</span></div>
+  <div><span class="mono">accepted</span> → <span class="mono">preparing</span> | <span class="mono">cancelled</span></div>
+  <div><span class="mono">preparing</span> → <span class="mono">ready_for_pickup</span></div>
+  <div><span class="mono">ready_for_pickup</span> → <span class="mono">picked_up</span> (via delivery pickup)</div>
+  <div><span class="mono">picked_up</span> → <span class="mono">delivered</span> (via delivery deliver)</div>
+</div>
+<table>
+  <tr><th>Field</th><th>COD behaviour</th></tr>
+  <tr><td><span class="mono">payment_method</span></td><td>Always <span class="mono">cod</span></td></tr>
+  <tr><td><span class="mono">payment_status</span></td><td><span class="mono">cod_pending</span> at place → <span class="mono">cod_collected</span> on deliver</td></tr>
+  <tr><td>Checkout fees</td><td>Subtotal + tax (5%) + delivery fee (₹30) + platform fee (₹5) in paise</td></tr>
+  <tr><td>Idempotency</td><td>Optional <span class="mono">idempotency_key</span> on checkout</td></tr>
+</table>
+
+<h2>5. End-to-end technical flow</h2>
+<ol>
+  <li><strong>Auth</strong> — Web session or Sanctum token; role stored on user.</li>
+  <li><strong>Discovery</strong> — Public catalog lists <span class="mono">RestaurantStatus::Approved</span> only.</li>
+  <li><strong>Cart</strong> — <span class="mono">CartService</span> binds branch, adds items, recalculates from live menu prices.</li>
+  <li><strong>Checkout</strong> — Transaction creates order + line snapshots + status history; clears cart; dispatches notification job.</li>
+  <li><strong>Kitchen</strong> — Accept / reject / prepare / ready call <span class="mono">OrderService::transition</span>.</li>
+  <li><strong>Admin assign</strong> — <span class="mono">DeliveryService::assign</span> when status is <span class="mono">ready_for_pickup</span>; audit log written.</li>
+  <li><strong>Rider</strong> — accept → pickup (order → picked_up) → deliver (order → delivered, COD collected).</li>
+</ol>
+
+<h2>6. Key web routes</h2>
+<div class="two">
+  <div class="card">
+    <h3>Customer</h3>
+    <ul class="mono">
+      <li>/restaurants</li>
+      <li>/cart, /checkout</li>
+      <li>/orders, /addresses</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Ops</h3>
+    <ul class="mono">
+      <li>/kitchen, /kitchen/menu</li>
+      <li>/delivery/assignments</li>
+      <li>/admin/restaurants/pending</li>
+      <li>/admin/orders</li>
+    </ul>
+  </div>
+</div>
+
+<h2>7. Key API areas (<span class="mono">/api/v1</span>)</h2>
+<ul>
+  <li>Auth: <span class="mono">POST /register</span>, <span class="mono">/login</span>, <span class="mono">GET /me</span></li>
+  <li>Catalog: <span class="mono">GET /restaurants</span>, branches, menu</li>
+  <li>Customer: addresses, cart, <span class="mono">POST /checkout</span>, orders</li>
+  <li>Restaurant: applications, branches/hours/menu CRUD, kitchen order actions</li>
+  <li>Delivery: availability, assignment accept/pickup/deliver</li>
+  <li>Admin: pending restaurants, approve/reject, orders, assign-delivery</li>
+</ul>
+<p>OpenAPI outline: <span class="mono">openapi.yaml</span>.</p>
+
+<h2>8. Services map</h2>
+<table>
+  <tr><th>Service</th><th>Responsibility</th></tr>
+  <tr><td><span class="mono">CartService</span></td><td>Branch binding, add/update/remove, server-side recalculation</td></tr>
+  <tr><td><span class="mono">OrderService</span></td><td>COD checkout, transitions, customer cancel, notifications</td></tr>
+  <tr><td><span class="mono">RestaurantService</span></td><td>Apply, approve/reject, branches, hours sync</td></tr>
+  <tr><td><span class="mono">MenuService</span></td><td>Category/item CRUD (API restaurant menu)</td></tr>
+  <tr><td><span class="mono">DeliveryService</span></td><td>Assign, accept, pickup, deliver + COD collected</td></tr>
+  <tr><td><span class="mono">AdminAuditLogger</span></td><td>Sensitive admin actions</td></tr>
+</table>
+
+<h2>9. Demo seed</h2>
+<p><span class="mono">FoodFlowDemoSeeder</span> — password <span class="mono">password</span> for all:</p>
+<ul>
+  <li><span class="mono">admin@foodflow.test</span>, <span class="mono">customer@foodflow.test</span></li>
+  <li>Owners: <span class="mono">owner@</span>, <span class="mono">coastal@</span>, <span class="mono">green@foodflow.test</span></li>
+  <li><span class="mono">staff@foodflow.test</span>, <span class="mono">rider@foodflow.test</span></li>
+</ul>
+<p>Restaurants: Spice Route (3 branches), Coastal Bowl (2), Green Fork (3).</p>
+
+<p class="note">
+  Companion stakeholder document: <em>FoodFlow-Workflow-NonTechnical.pdf</em>.
+  Product backlog context remains in <span class="mono">project summary.md</span> (may still mention later enhancements such as online payments).
+</p>
+
+</body>
+</html>

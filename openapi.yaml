@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: FoodFlow API
+  version: 1.0.0
+  description: Multi-restaurant food ordering API (Laravel 12)
+servers:
+  - url: /api/v1
+paths:
+  /register:
+    post:
+      summary: Register a customer
+  /login:
+    post:
+      summary: Login and receive a Sanctum token
+  /me:
+    get:
+      summary: Current authenticated user
+  /restaurants:
+    get:
+      summary: List approved restaurants
+  /restaurants/{restaurant}:
+    get:
+      summary: Restaurant detail
+  /restaurants/{restaurant}/branches:
+    get:
+      summary: Restaurant branches
+  /branches/{branch}/menu:
+    get:
+      summary: Branch menu
+  /addresses:
+    get:
+      summary: List customer addresses
+    post:
+      summary: Create address
+  /cart:
+    get:
+      summary: View cart with server-calculated prices
+  /cart/branch:
+    post:
+      summary: Bind cart to a restaurant branch
+  /cart/items:
+    post:
+      summary: Add menu item to cart
+  /checkout:
+    post:
+      summary: Place cash-on-delivery order
+  /orders:
+    get:
+      summary: Customer order history
+  /orders/{order}:
+    get:
+      summary: Order detail and timeline
+  /orders/{order}/cancel:
+    post:
+      summary: Customer cancel (when allowed)
+  /restaurant-applications:
+    post:
+      summary: Submit restaurant application
+  /restaurant/{restaurant}/branches:
+    get:
+      summary: Owner/staff list branches
+    post:
+      summary: Create branch
+  /restaurant/{restaurant}/branches/{branch}/hours:
+    put:
+      summary: Replace branch opening hours
+  /restaurant/{restaurant}/menu-categories:
+    post:
+      summary: Create menu category
+  /restaurant/orders:
+    get:
+      summary: Restaurant incoming orders
+  /restaurant/orders/{order}/accept:
+    post:
+      summary: Accept order
+  /delivery/availability:
+    post:
+      summary: Toggle delivery partner availability
+  /delivery/assignments:
+    get:
+      summary: Delivery partner assignments
+  /delivery/assignments/{assignment}/accept:
+    post:
+      summary: Accept assignment
+  /delivery/assignments/{assignment}/pickup:
+    post:
+      summary: Mark picked up
+  /delivery/assignments/{assignment}/deliver:
+    post:
+      summary: Mark delivered
+  /admin/restaurants/pending:
+    get:
+      summary: Pending restaurant applications
+  /admin/restaurants/{restaurant}/approve:
+    post:
+      summary: Approve restaurant
+  /admin/orders:
+    get:
+      summary: List all orders
+  /admin/orders/{order}/assign-delivery:
+    post:
+      summary: Assign delivery partner
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - bearerAuth: []

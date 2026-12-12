@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FoodFlow – How the Platform Works (Non-Technical)</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  :root {
+    --ink: #12201c;
+    --soft: #4a5c55;
+    --accent: #c23b22;
+    --accent-deep: #9b2d1a;
+    --leaf: #1f6f54;
+    --line: #d7e3db;
+    --wash: #f3f6f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 11pt;
+  }
+  h1 {
+    font-size: 24pt;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.15em;
+    color: var(--accent-deep);
+  }
+  .subtitle { font-size: 12.5pt; color: var(--soft); margin: 0 0 0.5em; }
+  .meta {
+    color: var(--soft);
+    font-size: 9.5pt;
+    margin-bottom: 1.1em;
+    padding-bottom: 0.75em;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 {
+    font-size: 13.5pt;
+    margin: 1.1em 0 0.4em;
+    border-left: 4px solid var(--accent);
+    padding-left: 0.5em;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11.5pt;
+    margin: 0.85em 0 0.3em;
+    color: var(--leaf);
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 0.55em; }
+  ul, ol { margin: 0 0 0.7em; padding-left: 1.2em; }
+  li { margin-bottom: 0.28em; }
+  .card {
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.75em 0.9em;
+    margin: 0.5em 0 0.75em;
+    page-break-inside: avoid;
+  }
+  .flow { display: grid; gap: 0.35em; margin: 0.5em 0 0.75em; }
+  .flow div {
+    background: var(--wash);
+    border-left: 3px solid var(--accent);
+    padding: 0.45em 0.7em;
+    border-radius: 0 8px 8px 0;
+  }
+  table.roles {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.4em 0 0.8em;
+    font-size: 10pt;
+  }
+  table.roles th, table.roles td {
+    border: 1px solid var(--line);
+    padding: 0.45em 0.55em;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.roles th { background: var(--wash); }
+  .note {
+    font-size: 9.5pt;
+    color: var(--soft);
+    border-top: 1px solid var(--line);
+    margin-top: 1.2em;
+    padding-top: 0.6em;
+  }
+  strong { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<h1>FoodFlow</h1>
+<p class="subtitle">How the platform works — non-technical overview</p>
+<p class="meta">Stakeholder guide · Cash on delivery · Updated for the current FoodFlow build</p>
+
+<h2>1. What FoodFlow is</h2>
+<p>
+  FoodFlow is a multi-restaurant food ordering platform. Customers discover kitchens nearby,
+  place an order, and pay when the food arrives. Restaurants run their kitchen queue.
+  Delivery partners take food from the restaurant to the customer.
+  Platform admins approve restaurants and keep operations moving.
+</p>
+<div class="card">
+  <strong>Payment today:</strong> Cash on delivery only. Money is collected when the order is delivered.
+  Online card/UPI checkout is not part of this build.
+</div>
+
+<h2>2. Who uses it</h2>
+<table class="roles">
+  <thead>
+    <tr>
+      <th>Role</th>
+      <th>What they do</th>
+      <th>What they cannot do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Customer</strong></td>
+      <td>Browse restaurants, manage addresses, fill a cart, place COD orders, track status, cancel early if allowed</td>
+      <td>Change kitchen or delivery steps; approve restaurants</td>
+    </tr>
+    <tr>
+      <td><strong>Restaurant owner / staff</strong></td>
+      <td>See incoming orders, accept or reject, start prep, mark ready for pickup; view their menu</td>
+      <td>Touch another restaurant’s orders; act as platform admin</td>
+    </tr>
+    <tr>
+      <td><strong>Delivery partner</strong></td>
+      <td>Go online/offline, accept an assigned run, mark picked up, mark delivered (COD collected)</td>
+      <td>Create orders; approve restaurants</td>
+    </tr>
+    <tr>
+      <td><strong>Platform admin</strong></td>
+      <td>Approve or reject restaurant applications, monitor all orders, assign a rider when food is ready</td>
+      <td>Shop, add to cart, or place customer orders</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. The customer journey</h2>
+<div class="flow">
+  <div><strong>1. Sign in</strong> — Open FoodFlow, log in or create a customer account.</div>
+  <div><strong>2. Discover</strong> — Browse approved restaurants and choose a branch.</div>
+  <div><strong>3. Build cart</strong> — Add menu items. Prices are calculated by the system, not typed by the customer.</div>
+  <div><strong>4. Checkout (COD)</strong> — Pick a delivery address and place the order for cash on delivery.</div>
+  <div><strong>5. Track</strong> — Follow the order as the kitchen and rider update status.</div>
+  <div><strong>6. Receive &amp; pay</strong> — When delivered, cash is collected; the order is complete.</div>
+</div>
+
+<h2>4. What happens after an order is placed</h2>
+<ol>
+  <li><strong>Placed</strong> — Customer placed a COD order. Restaurant can see it.</li>
+  <li><strong>Accepted</strong> or <strong>Rejected</strong> — Kitchen accepts the order or turns it down.</li>
+  <li><strong>Preparing</strong> — Kitchen starts cooking.</li>
+  <li><strong>Ready for pickup</strong> — Food is packed and waiting.</li>
+  <li><strong>Admin assigns a rider</strong> — Platform admin picks an available delivery partner.</li>
+  <li><strong>Picked up</strong> — Rider collects the order from the restaurant.</li>
+  <li><strong>Delivered</strong> — Rider completes delivery; COD is marked collected.</li>
+</ol>
+<p>
+  Customers may cancel only while the order is still early (placed or accepted), subject to the rules in the system.
+</p>
+
+<h2>5. Restaurant side</h2>
+<div class="card">
+  <p>Owners apply to join. An admin must <strong>approve</strong> the restaurant before customers can see it.</p>
+  <p>Each restaurant can have several <strong>branches</strong> (locations) with opening hours and a shared menu of categories and items.</p>
+  <p>Kitchen staff use the kitchen board to move orders: Accept → Start prep → Ready.</p>
+</div>
+
+<h2>6. Delivery side</h2>
+<ul>
+  <li>Riders mark themselves available (online) or offline.</li>
+  <li>Admins assign ready orders to a rider.</li>
+  <li>Rider accepts the run, picks up, then delivers.</li>
+  <li>On delivery, the system records that cash was collected.</li>
+</ul>
+
+<h2>7. Admin side</h2>
+<ul>
+  <li>Review pending restaurant applications — approve or reject.</li>
+  <li>Watch all platform orders.</li>
+  <li>Assign delivery partners when an order is ready for pickup.</li>
+  <li>Admins do <strong>not</strong> place customer orders; their job is operations, not shopping.</li>
+</ul>
+
+<h2>8. Trust &amp; fairness (simple rules)</h2>
+<ul>
+  <li>Restaurant A cannot manage Restaurant B’s menu or orders.</li>
+  <li>Only approved restaurants appear in customer discovery.</li>
+  <li>Prices on the order are locked when the order is placed (what you saw is what you owe).</li>
+  <li>Important status changes can notify the customer (email / in-app style notifications).</li>
+</ul>
+
+<h2>9. Demo picture of the marketplace</h2>
+<p>The seeded demo includes three approved restaurants with multiple branches, for example:</p>
+<ul>
+  <li><strong>Spice Route</strong> — North Indian (several Mumbai branches)</li>
+  <li><strong>Coastal Bowl</strong> — Coastal / seafood</li>
+  <li><strong>Green Fork</strong> — Salads and wraps</li>
+</ul>
+
+<p class="note">
+  This document is for stakeholders and demos. For APIs, database tables, status codes, and services,
+  see <em>FoodFlow-Workflow-Technical.pdf</em>.
+</p>
+
+</body>
+</html>

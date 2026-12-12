@@ -1,66 +1,69 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FoodFlow
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Multi-restaurant food ordering platform built with **Laravel 12**.
 
-## About Laravel
+Customers discover restaurants, place cash-on-delivery orders, and track status. Restaurant staff manage menus and kitchen flow. Delivery partners complete assignments. Platform admins approve restaurants.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Requirements
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.2+
+- Composer
+- MySQL 8
+- Redis optional (queues/cache can use database)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Setup
 
-## Learning Laravel
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# configure DB_* in .env
+php artisan migrate --seed
+php artisan serve
+php artisan queue:work
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+API base URL: `http://127.0.0.1:8000/api/v1`
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Blade web UI
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Session-based pages for demos and portfolio walkthroughs (same domain models/services as the API):
 
-## Laravel Sponsors
+| Path | Role |
+|---|---|
+| `/` | Login / sign up (guest gate) |
+| `/restaurants`, menu, `/cart`, `/checkout`, `/orders` | Customer |
+| `/kitchen`, `/kitchen/menu` | Restaurant owner / staff |
+| `/delivery/assignments` | Delivery partner |
+| `/admin/restaurants/pending`, `/admin/orders` | Platform admin |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Open `http://127.0.0.1:8000/login` and use a demo account below.
 
-### Premium Partners
+## Demo accounts
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Password for all: `password`
 
-## Contributing
+| Email | Role |
+|---|---|
+| admin@foodflow.test | Platform admin |
+| customer@foodflow.test | Customer |
+| owner@foodflow.test | Owner — Spice Route (3 branches) |
+| coastal@foodflow.test | Owner — Coastal Bowl (2 branches) |
+| green@foodflow.test | Owner — Green Fork (3 branches) |
+| staff@foodflow.test | Kitchen staff (Spice Route) |
+| rider@foodflow.test | Delivery partner |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Key flows
 
-## Code of Conduct
+1. Customer browses restaurants and branch menus
+2. Adds items to cart and checks out with cash on delivery
+3. Restaurant accepts → preparing → ready
+4. Admin assigns a delivery partner
+5. Rider accept → pickup → deliver (COD marked collected on delivery)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Docs
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Non-technical workflow: `docs/FoodFlow-Workflow-NonTechnical.pdf`
+- Technical workflow: `docs/FoodFlow-Workflow-Technical.pdf`
+- OpenAPI outline: `openapi.yaml`
+- Full product context: `project summary.md`
